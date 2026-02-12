@@ -7,6 +7,14 @@ const path = require('path');
 
 const config = require('./config/env');
 const connectDB = require('./config/db');
+const { errorHandler } = require('./middleware/error');
+const { sanitizeBody } = require('./middleware/validation');
+
+// Import routes
+const authRoutes = require('./routes/auth');
+const productRoutes = require('./routes/products');
+const categoryRoutes = require('./routes/categories');
+const searchRoutes = require('./routes/search');
 
 const app = express();
 
@@ -22,6 +30,7 @@ app.use(cors({
 // Body parsing
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(sanitizeBody);
 
 // Compression
 app.use(compression());
@@ -42,8 +51,15 @@ app.get('/api/health', (req, res) => {
     status: 'ok',
     environment: config.nodeEnv,
     timestamp: new Date().toISOString(),
+    version: '1.0.0',
   });
 });
+
+// API routes
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/search', searchRoutes);
 
 // 404 handler
 app.use('*', (req, res) => {
@@ -53,12 +69,16 @@ app.use('*', (req, res) => {
   });
 });
 
+// Global error handler
+app.use(errorHandler);
+
 // Start server
 const startServer = async () => {
   await connectDB();
 
   app.listen(config.port, () => {
     console.log(`🚀 Server running in ${config.nodeEnv} mode on port ${config.port}`);
+    console.log(`📋 API Docs: http://localhost:${config.port}/api/health`);
   });
 };
 
