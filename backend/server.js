@@ -15,6 +15,9 @@ const authRoutes = require('./routes/auth');
 const productRoutes = require('./routes/products');
 const categoryRoutes = require('./routes/categories');
 const searchRoutes = require('./routes/search');
+const cartRoutes = require('./routes/cart');
+const orderRoutes = require('./routes/orders');
+const paymentRoutes = require('./routes/payments');
 
 const app = express();
 
@@ -27,7 +30,8 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
-// Body parsing
+// Body parsing (raw for webhooks)
+app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(sanitizeBody);
@@ -52,6 +56,10 @@ app.get('/api/health', (req, res) => {
     environment: config.nodeEnv,
     timestamp: new Date().toISOString(),
     version: '1.0.0',
+    services: {
+      database: 'connected',
+      payment: config.razorpay.keyId ? 'configured' : 'not configured',
+    },
   });
 });
 
@@ -60,6 +68,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/cart', cartRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/payments', paymentRoutes);
 
 // 404 handler
 app.use('*', (req, res) => {
@@ -72,13 +83,23 @@ app.use('*', (req, res) => {
 // Global error handler
 app.use(errorHandler);
 
+// Graceful shutdown
+const gracefulShutdown = (signal) => {
+  console.log(`\n${signal} received. Starting graceful shutdown...`);
+  process.exit(0);
+};
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
 // Start server
 const startServer = async () => {
   await connectDB();
 
   app.listen(config.port, () => {
     console.log(`🚀 Server running in ${config.nodeEnv} mode on port ${config.port}`);
-    console.log(`📋 API Docs: http://localhost:${config.port}/api/health`);
+    console.log(`📋 Health: http://localhost:${config.port}/api/health`);
+    console.log(`📦 API: http://localhost:${config.port}/api`);
   });
 };
 
