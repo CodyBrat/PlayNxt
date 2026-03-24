@@ -9,6 +9,7 @@ const config = require('./config/env');
 const connectDB = require('./config/db');
 const { errorHandler } = require('./middleware/error');
 const { sanitizeBody } = require('./middleware/validation');
+const { apiLimiter, authLimiter, searchLimiter } = require('./middleware/rateLimiter');
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -18,6 +19,10 @@ const searchRoutes = require('./routes/search');
 const cartRoutes = require('./routes/cart');
 const orderRoutes = require('./routes/orders');
 const paymentRoutes = require('./routes/payments');
+const wishlistRoutes = require('./routes/wishlist');
+const reviewRoutes = require('./routes/reviews');
+const couponRoutes = require('./routes/coupons');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
 
@@ -46,6 +51,12 @@ if (config.nodeEnv === 'development') {
   app.use(morgan('combined'));
 }
 
+// Rate limiting
+app.use('/api/', apiLimiter);
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/register', authLimiter);
+app.use('/api/search', searchLimiter);
+
 // Static files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
@@ -71,6 +82,10 @@ app.use('/api/search', searchRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/wishlist', wishlistRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/coupons', couponRoutes);
+app.use('/api/admin', adminRoutes);
 
 // 404 handler
 app.use('*', (req, res) => {
@@ -97,9 +112,11 @@ const startServer = async () => {
   await connectDB();
 
   app.listen(config.port, () => {
-    console.log(`🚀 Server running in ${config.nodeEnv} mode on port ${config.port}`);
-    console.log(`📋 Health: http://localhost:${config.port}/api/health`);
-    console.log(`📦 API: http://localhost:${config.port}/api`);
+    console.log(`\n🚀 PlayNxt API Server`);
+    console.log(`   Environment: ${config.nodeEnv}`);
+    console.log(`   Port: ${config.port}`);
+    console.log(`   Health: http://localhost:${config.port}/api/health`);
+    console.log(`   API Base: http://localhost:${config.port}/api\n`);
   });
 };
 
