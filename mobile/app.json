@@ -5,29 +5,37 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "splash": {
-      "backgroundColor": "#0F0F23",
-      "resizeMode": "contain"
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F0F23"
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.playnxt.app",
-      "buildNumber": "1"
+      "buildNumber": "1",
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "NSCameraUsageDescription": "PlayNxt needs camera access to upload product photos for reviews.",
+        "NSPhotoLibraryUsageDescription": "PlayNxt needs photo library access to upload product photos for reviews.",
+        "CFBundleURLTypes": [{ "CFBundleURLSchemes": ["playnxt"] }]
+      }
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#0F0F23"
-      },
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0F0F23" },
       "package": "com.playnxt.app",
-      "versionCode": 1
+      "versionCode": 1,
+      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "VIBRATE"],
+      "intentFilters": [
+        { "action": "VIEW", "autoVerify": true,
+          "data": [{ "scheme": "playnxt" }, { "scheme": "https", "host": "playnxt.com", "pathPrefix": "/product" }],
+          "category": ["BROWSABLE", "DEFAULT"] }
+      ]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
-    "plugins": [
-      "expo-image-picker"
-    ]
+    "extra": { "eas": { "projectId": "playnxt-ecommerce-app" } },
+    "updates": { "fallbackToCacheTimeout": 0, "url": "https://u.expo.dev/playnxt-ecommerce-app" },
+    "runtimeVersion": { "policy": "sdkVersion" }
   }
 }

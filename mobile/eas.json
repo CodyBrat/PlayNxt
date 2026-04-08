@@ -1,0 +1,17 @@
+{
+  "cli": { "version": ">= 5.0.0" },
+  "build": {
+    "development": { "developmentClient": true, "distribution": "internal", "channel": "development",
+      "env": { "APP_ENV": "development", "API_URL": "http://localhost:5000/api" } },
+    "preview": { "distribution": "internal", "channel": "preview",
+      "env": { "APP_ENV": "staging", "API_URL": "https://staging-api.playnxt.com/api" } },
+    "production": { "channel": "production", "autoIncrement": true,
+      "env": { "APP_ENV": "production", "API_URL": "https://api.playnxt.com/api" } }
+  },
+  "submit": {
+    "production": {
+      "ios": { "appleId": "developer@playnxt.com", "ascAppId": "1234567890", "appleTeamId": "TEAM_ID" },
+      "android": { "serviceAccountKeyPath": "./google-services.json", "track": "internal" }
+    }
+  }
+}
