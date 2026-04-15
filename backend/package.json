@@ -27,7 +27,7 @@
     "razorpay": "^2.9.2",
     "express-rate-limit": "^7.1.4",
     "compression": "^1.7.4",
-    "uuid": "^9.0.0",
+    "uuid": "^13.0.0",
     "ioredis": "^5.3.2",
     "winston": "^3.11.0",
     "winston-daily-rotate-file": "^4.7.1"
