@@ -25,7 +25,7 @@ jobs:
     services:
       mongodb: { image: 'mongo:7.0', ports: ['27017:27017'] }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
         with: { node-version: 18, cache: 'npm', cache-dependency-path: backend/package-lock.json }
       - run: npm ci
@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
